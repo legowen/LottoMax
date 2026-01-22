@@ -225,7 +225,7 @@ export default function LottoMax() {
             margin: 0,
             fontWeight: '400'
           }}>
-            Deep Learning 기반 번호 생성기
+            Deep Learning Based Number Generator
           </p>
         </div>
 
@@ -252,7 +252,7 @@ export default function LottoMax() {
               animation: modelStatus === 'predicting' ? 'pulse 1s infinite' : 'none'
             }} />
             <span style={{ color: '#94a3b8', fontSize: '14px' }}>
-              {modelStatus === 'ready' ? 'LSTM 모델 준비완료' : '예측 중...'}
+              {modelStatus === 'ready' ? 'LSTM Model Ready' : 'Predicting...'}
             </span>
           </div>
           <div style={{ 
@@ -342,7 +342,7 @@ export default function LottoMax() {
                   }} />
                   Generating...
                 </span>
-              ) : '🎲 번호 생성'}
+              ) : '🎲 Generate Numbers'}
             </button>
           </div>
         </div>
@@ -368,7 +368,7 @@ export default function LottoMax() {
               marginBottom: '16px',
               textTransform: 'uppercase',
               letterSpacing: '1px'
-            }}>📊 번호별 출현 빈도</h3>
+            }}>📊 Number Frequency</h3>
             <div style={{ maxHeight: '200px', overflowY: 'auto', paddingRight: '8px' }}>
               {Object.entries(frequencyData).slice(0, 20).map(([num, freq]) => (
                 <FrequencyBar 
@@ -395,10 +395,10 @@ export default function LottoMax() {
               marginBottom: '16px',
               textTransform: 'uppercase',
               letterSpacing: '1px'
-            }}>🕐 생성 히스토리</h3>
+            }}>🕐 Generation History</h3>
             {history.length === 0 ? (
               <p style={{ color: '#64748b', fontSize: '14px', textAlign: 'center', margin: '40px 0' }}>
-                아직 생성된 번호가 없습니다
+                No numbers generated yet
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -444,7 +444,7 @@ export default function LottoMax() {
           fontSize: '12px'
         }}>
           <p style={{ margin: 0 }}>
-            ⚠️ 이 앱은 오락 목적으로만 사용하세요. 당첨을 보장하지 않습니다.
+            ⚠️ This app is for entertainment purposes only. No winning guarantee.
           </p>
         </div>
       </div>

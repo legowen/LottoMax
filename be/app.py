@@ -1,8 +1,8 @@
 """
 LottoMax AI Backend Server
-FastAPI 서버로 TensorFlow 모델 서빙
+TensorFlow model serving with FastAPI
 
-실행방법:
+How to run:
   pip install fastapi uvicorn tensorflow pandas numpy
   uvicorn app:app --reload --port 8000
 """
@@ -16,20 +16,20 @@ from model import LottoMaxPredictor
 
 app = FastAPI(
     title="LottoMax AI API",
-    description="딥러닝 기반 LottoMax 번호 생성 API",
+    description="Deep learning based LottoMax number generation API",
     version="1.0.0"
 )
 
-# CORS 설정 (React 앱에서 접근 허용)
+# CORS settings (allow access from React app)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # 프로덕션에서는 특정 도메인만 허용
+    allow_origins=["*"],  # In production, allow only specific domains
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# 모델 인스턴스 (서버 시작시 한 번만 로드)
+# Model instance (loaded once at server startup)
 predictor = None
 
 class PredictionResponse(BaseModel):
@@ -43,21 +43,21 @@ class HealthResponse(BaseModel):
 
 @app.on_event("startup")
 async def load_model():
-    """서버 시작시 모델 로드"""
+    """Load model at server startup"""
     global predictor
     try:
         predictor = LottoMaxPredictor(
             model_path="lottomax_model.keras",
             data_path="LOTTOMAX.csv"
         )
-        print("✅ 모델 로드 완료")
+        print("✅ Model loaded successfully")
     except Exception as e:
-        print(f"⚠️ 모델 로드 실패: {e}")
-        print("시뮬레이션 모드로 실행됩니다.")
+        print(f"⚠️ Model loading failed: {e}")
+        print("Running in simulation mode.")
 
 @app.get("/", response_model=HealthResponse)
 async def health_check():
-    """서버 상태 확인"""
+    """Check server status"""
     return {
         "status": "healthy",
         "model_loaded": predictor is not None and predictor.model is not None
@@ -65,11 +65,11 @@ async def health_check():
 
 @app.get("/predict", response_model=PredictionResponse)
 async def predict_numbers():
-    """다음 회차 번호 예측"""
+    """Predict next draw numbers"""
     global predictor
     
     if predictor is None:
-        # 모델이 없으면 시뮬레이션
+        # Simulate if model is not available
         numbers = sorted(np.random.choice(range(1, 51), 7, replace=False).tolist())
         return {
             "numbers": numbers,
@@ -89,24 +89,24 @@ async def predict_numbers():
 
 @app.get("/frequencies")
 async def get_frequencies():
-    """번호별 출현 빈도 조회"""
+    """Get frequency statistics for each number"""
     if predictor is None or predictor.numbers is None:
-        # 샘플 데이터 반환
+        # Return sample data
         return {str(i): np.random.randint(50, 100) for i in range(1, 51)}
     
     return predictor.get_frequency_stats()
 
 @app.post("/update-data")
 async def update_data():
-    """데이터 업데이트 및 모델 재학습 (선택적)"""
+    """Update data and optionally retrain model"""
     global predictor
     
     if predictor is None:
-        raise HTTPException(status_code=400, detail="모델이 초기화되지 않았습니다")
+        raise HTTPException(status_code=400, detail="Model not initialized")
     
     try:
         predictor.reload_data()
-        return {"status": "success", "message": "데이터 업데이트 완료"}
+        return {"status": "success", "message": "Data updated successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
